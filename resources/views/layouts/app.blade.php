@@ -19,6 +19,19 @@
             <a href="{{ route('home') }}">Главная</a>
             <a href="{{ route('about') }}">О нас</a>
             <a href="{{ route('contacts') }}">Контакты</a>
+
+            <!-- лаба 6: вход / выход -->
+            @guest
+                <a href="{{ route('login') }}">Вход</a>
+                <a href="{{ route('signin') }}">Регистрация</a>
+            @endguest
+            @auth
+                <span>{{ Auth::user()->name }}</span>
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" style="background:none; border:none; color:#fff; cursor:pointer; font-size:inherit; margin-left:15px;">Выход</button>
+                </form>
+            @endauth
         </nav>
     </header>
 
@@ -27,7 +40,7 @@
     </main>
 
     <footer>
-        
+        <!-- Укажите здесь свои ФИО и группу -->
         <p>Кузьмина Анастасия, группа 251-321</p>
     </footer>
 </body>

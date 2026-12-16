@@ -19,8 +19,22 @@ Route::get('/galery/{image}', [MainController::class, 'gallery'])->name('gallery
 Route::get('/signin', [AuthController::class, 'create'])->name('signin');
 Route::post('/signin', [AuthController::class, 'registration'])->name('signin.post');
 
-//лаба 4-5
-Route::resource('articles', ArticleController::class);
+//лаба 6 (вход)
+Route::get('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/login', [AuthController::class, 'authenticate'])->name('login.post');
 
-//лаб 6 (коммы)
-Route::resource('comments', CommentController::class)->except(['show']);
+//лаба 6: только для авторизованных пользователей
+Route::middleware('auth:sanctum')->group(function () {
+    //лаба 4-5 (создание, редактирование, удаление статей)
+    Route::resource('articles', ArticleController::class)->except(['index', 'show']);
+
+    //лаб 6 (коммы)
+    Route::resource('comments', CommentController::class)->except(['show']);
+
+    //лаба 6 (выход)
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+//лаба 4-5 (просмотр статей доступен всем)
+//стоит после группы, чтобы /articles/create не попадал в /articles/{article}
+Route::resource('articles', ArticleController::class)->only(['index', 'show']);

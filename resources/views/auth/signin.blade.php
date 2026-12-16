@@ -39,5 +39,7 @@
 
         <button type="submit">Зарегистрироваться</button>
     </form>
+
+    <p>Уже есть аккаунт? <a href="{{ route('login') }}">Войти</a></p>
 </body>
 </html>
