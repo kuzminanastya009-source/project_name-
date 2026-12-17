@@ -7,6 +7,11 @@
 </head>
 <body style="padding: 20px;">
     <div class="container">
+        <!-- дз 4: сообщение после добавления / изменения / удаления комментария -->
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         <h1>{{ $article->name }}</h1>
         <p class="text-muted">{{ $article->date }}</p>
 
@@ -26,6 +31,40 @@
             <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
         </form>
         @endcan
+
+        <!-- дз 4: комментарии к статье -->
+        <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 10px;">
+            <h4>Комментарии:</h4>
+            @forelse($article->comments as $comment)
+                <div style="margin-bottom: 10px; padding: 10px; background: #f9f9f9;">
+                    <strong>{{ $comment->author }}</strong> ({{ $comment->created_at->format('d.m.Y H:i') }})
+                    <p>{{ $comment->content }}</p>
+
+                    <!-- дз 4: кнопки только для автора комментария и модератора (шлюзы) -->
+                    @can('update-comment', $comment)
+                    <a href="{{ route('comments.edit', $comment) }}" class="btn btn-sm btn-warning">Редактировать</a>
+                    @endcan
+                    @can('delete-comment', $comment)
+                    <form action="{{ route('comments.destroy', $comment) }}" method="POST" style="display:inline;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
+                    </form>
+                    @endcan
+                </div>
+            @empty
+                <p>Комментариев пока нет.</p>
+            @endforelse
+            
+
+            <!-- дз 4: добавить комментарий к этой статье может любой авторизованный -->
+            @can('create-comment')
+            <a href="{{ route('comments.create', ['article_id' => $article->id]) }}" class="btn btn-sm btn-success">Добавить комментарий</a>
+            @endcan
+            @guest
+            <p><a href="{{ route('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+            @endguest
+        </div>
     </div>
 </body>
 </html>

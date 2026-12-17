@@ -11,16 +11,18 @@
         <form action="{{ route('comments.update', $comment) }}" method="POST">
             @csrf
             @method('PUT')
+            <!-- дз 4: автор не меняется, его берём из таблицы комментариев -->
             <div class="mb-3">
                 <label>Автор:</label>
-                <input type="text" name="author" class="form-control" value="{{ $comment->author }}" required>
+                <input type="text" class="form-control" value="{{ $comment->author }}" disabled>
             </div>
             <div class="mb-3">
                 <label>Комментарий:</label>
-                <textarea name="content" rows="5" class="form-control" required>{{ $comment->content }}</textarea>
+                <textarea name="content" rows="5" class="form-control" required>{{ old('content', $comment->content) }}</textarea>
+                @error('content') <div class="text-danger">{{ $message }}</div> @enderror
             </div>
             <button type="submit" class="btn btn-primary">Обновить</button>
-            <a href="{{ route('articles.index') }}" class="btn btn-secondary">Отмена</a>
+            <a href="{{ route('articles.show', $comment->article_id) }}" class="btn btn-secondary">Отмена</a>
         </form>
     </div>
 </body>

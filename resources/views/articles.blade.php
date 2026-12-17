@@ -43,6 +43,7 @@
                 </form>
             @endcan
             <div class="clear"></div>
+            
 
             <!-- блок комментариев -->
             <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
@@ -52,11 +53,11 @@
                         <strong>{{ $comment->author }}</strong> ({{ $comment->created_at->format('d.m.Y H:i') }})
                         <p>{{ $comment->content }}</p>
                         
-                        <!-- лаба 7: кнопки только для модератора -->
-                        @can('update', $comment)
+                        <!-- дз 4: кнопки только для автора комментария и модератора (шлюзы) -->
+                        @can('update-comment', $comment)
                         <a href="{{ route('comments.edit', $comment) }}" class="btn btn-sm btn-warning">Редактировать</a>
                         @endcan
-                        @can('delete', $comment)
+                        @can('delete-comment', $comment)
                         <form action="{{ route('comments.destroy', $comment) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
@@ -69,8 +70,8 @@
                 @endforelse
                 
                 <!-- ссылка на добавление комментария -->
-                <!-- лаба 7: комментировать может любой авторизованный (модератор и читатель) -->
-                @can('create', App\Models\Comment::class)
+                <!-- дз 4: комментировать может любой авторизованный (шлюз create-comment) -->
+                @can('create-comment')
                 <a href="{{ route('comments.create', ['article_id' => $article->id]) }}" class="btn btn-sm btn-success">Добавить комментарий</a>
                 @endcan
                 @guest
@@ -78,7 +79,8 @@
                 @endguest
             </div>
             <!-- конец блока комментариев -->
- </div>
+
+        </div>
     @endforeach
     {{-- пагинация --}}
 <div class="mt-4 d-flex justify-content-center">

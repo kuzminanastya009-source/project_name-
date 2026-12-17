@@ -30,6 +30,12 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    // дз 4: у пользователя может быть много комментариев
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
     // лаба 7: проверка, что пользователь — модератор
     public function isModerator(): bool
     {

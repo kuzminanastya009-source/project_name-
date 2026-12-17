@@ -16,10 +16,14 @@ class CommentFactory extends Factory
      */
     public function definition(): array
     {
+        // дз 4: автор — случайный существующий пользователь (если пользователей нет — без автора)
+        $user = \App\Models\User::inRandomOrder()->first();
+
         return [
             //привязка к случайной сущ статье
             'article_id' => \App\Models\Article::inRandomOrder()->first()->id ?? \App\Models\Article::factory(),
-        'author' => $this->faker->name(),
+        'user_id' => $user?->id,
+        'author' => $user?->name ?? $this->faker->name(),
         'content' => $this->faker->paragraph(2),
         ];
     }

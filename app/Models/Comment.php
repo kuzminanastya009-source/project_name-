@@ -12,6 +12,7 @@ class Comment extends Model
     // разрешение на заполнение полей
     protected $fillable = [
         'article_id',
+        'user_id', // дз 4: автор комментария
         'author',
         'content',
     ];
@@ -20,5 +21,11 @@ class Comment extends Model
     public function article()
     {
         return $this->belongsTo(Article::class);
+    }
+
+    // дз 4: комментарий принадлежит одному пользователю (автору)
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
