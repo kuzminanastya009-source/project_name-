@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,8 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            // лаба 7: новый пользователь получает роль "читатель"
+            'role_id' => Role::where('code', 'reader')->value('id'),
         ]);
 
         // 3 redirect на форму авторизации

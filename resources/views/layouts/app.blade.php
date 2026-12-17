@@ -19,6 +19,12 @@
             <a href="{{ route('home') }}">Главная</a>
             <a href="{{ route('about') }}">О нас</a>
             <a href="{{ route('contacts') }}">Контакты</a>
+            <a href="{{ route('articles.index') }}">Новости</a>
+
+            <!-- лаба 7: вкладка видна только модератору (проверка политики ArticlePolicy@create) -->
+            @can('create', App\Models\Article::class)
+                <a href="{{ route('articles.create') }}">Создать новость</a>
+            @endcan
 
             <!-- лаба 6: вход / выход -->
             @guest
@@ -26,7 +32,8 @@
                 <a href="{{ route('signin') }}">Регистрация</a>
             @endguest
             @auth
-                <span>{{ Auth::user()->name }}</span>
+                <!-- лаба 7: имя и роль пользователя -->
+                <span>{{ Auth::user()->name }} ({{ Auth::user()->role->name ?? 'Читатель' }})</span>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                     @csrf
                     <button type="submit" style="background:none; border:none; color:#fff; cursor:pointer; font-size:inherit; margin-left:15px;">Выход</button>

@@ -15,7 +15,11 @@
 <body>
     <div class="container">
     <h1>Список новостей</h1>
+    <a href="{{ route('home') }}" class="btn btn-secondary mb-3">На главную</a>
+    <!-- лаба 7: кнопка только для модератора -->
+    @can('create', App\Models\Article::class)
 <a href="{{ route('articles.create') }}" class="btn btn-success mb-3">Добавить статью</a>
+    @endcan
     @foreach($articles as $article)
         <div class="article">
             <!-- превью картинки -->
@@ -27,13 +31,17 @@
             
             <!-- ссылка на полный текст (пока просто заглушка или можно сделать страницу) -->
             <a href="{{ route('articles.show', $article) }}" class="btn btn-sm btn-primary">Читать полностью</a>
+            <!-- лаба 7: кнопки только для модератора -->
+            @can('update', $article)
              <a href="{{ route('articles.edit', $article) }}" class="btn btn-sm btn-warning">Редактировать</a>
-                
+            @endcan
+            @can('delete', $article)
                 <form action="{{ route('articles.destroy', $article) }}" method="POST" style="display:inline;">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
                 </form>
+            @endcan
             <div class="clear"></div>
 
             <!-- блок комментариев -->
@@ -44,23 +52,33 @@
                         <strong>{{ $comment->author }}</strong> ({{ $comment->created_at->format('d.m.Y H:i') }})
                         <p>{{ $comment->content }}</p>
                         
+                        <!-- лаба 7: кнопки только для модератора -->
+                        @can('update', $comment)
                         <a href="{{ route('comments.edit', $comment) }}" class="btn btn-sm btn-warning">Редактировать</a>
+                        @endcan
+                        @can('delete', $comment)
                         <form action="{{ route('comments.destroy', $comment) }}" method="POST" style="display:inline;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
                         </form>
+                        @endcan
                     </div>
                 @empty
                     <p>Комментариев пока нет.</p>
                 @endforelse
                 
                 <!-- ссылка на добавление комментария -->
+                <!-- лаба 7: комментировать может любой авторизованный (модератор и читатель) -->
+                @can('create', App\Models\Comment::class)
                 <a href="{{ route('comments.create', ['article_id' => $article->id]) }}" class="btn btn-sm btn-success">Добавить комментарий</a>
+                @endcan
+                @guest
+                <p><a href="{{ route('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+                @endguest
             </div>
             <!-- конец блока комментариев -->
-
-        </div>
+ </div>
     @endforeach
     {{-- пагинация --}}
 <div class="mt-4 d-flex justify-content-center">

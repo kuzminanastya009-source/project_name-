@@ -12,6 +12,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
 {
+    // лаба 7: сначала роли, потом модератор
+    $this->call([
+        RoleSeeder::class,
+        UserSeeder::class,
+    ]);
+
     // Создаем 10 фейковых статей
     \App\Models\Article::factory(10)->create();
     // создаем 30 комментариев

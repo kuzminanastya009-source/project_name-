@@ -23,12 +23,18 @@ class ArticleController extends Controller
     // форма создания
     public function create()
     {
+        // лаба 7: проверка политики (только модератор)
+        $this->authorize('create', Article::class);
+
         return view('articles_create');
     }
 
     // сохранение новой статьи
     public function store(Request $request)
     {
+        // лаба 7: проверка политики (только модератор)
+        $this->authorize('create', Article::class);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'date' => 'required|string|max:20',
@@ -45,12 +51,18 @@ class ArticleController extends Controller
     // форма редактирования
     public function edit(Article $article)
     {
+        // лаба 7: проверка политики (только модератор)
+        $this->authorize('update', $article);
+
         return view('articles_edit', compact('article'));
     }
 
     // обновление статьи
     public function update(Request $request, Article $article)
     {
+        // лаба 7: проверка политики (только модератор)
+        $this->authorize('update', $article);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'date' => 'required|string|max:20',
@@ -67,6 +79,9 @@ class ArticleController extends Controller
     // удаление статьи
     public function destroy(Article $article)
     {
+        // лаба 7: проверка политики (только модератор)
+        $this->authorize('delete', $article);
+
         $article->delete();
         return redirect()->route('articles.index')->with('success', 'Статья удалена!');
     }

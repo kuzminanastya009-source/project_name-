@@ -21,7 +21,20 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role_id', // лаба 7
     ];
+
+    // лаба 7: пользователь принадлежит одной роли
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    // лаба 7: проверка, что пользователь — модератор
+    public function isModerator(): bool
+    {
+        return $this->role?->code === 'moderator';
+    }
 
     /**
      * The attributes that should be hidden for serialization.

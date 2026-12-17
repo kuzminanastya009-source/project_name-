@@ -15,12 +15,17 @@
         <p>{{ $article->desc }}</p>
 
         <a href="{{ route('articles.index') }}" class="btn btn-secondary">Назад к списку</a>
+        <!-- лаба 7: кнопки только для модератора -->
+        @can('update', $article)
         <a href="{{ route('articles.edit', $article) }}" class="btn btn-warning">Редактировать</a>
+        @endcan
+        @can('delete', $article)
         <form action="{{ route('articles.destroy', $article) }}" method="POST" style="display:inline;">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить?')">Удалить</button>
         </form>
+        @endcan
     </div>
 </body>
 </html>
