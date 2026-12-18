@@ -21,9 +21,14 @@
             <a href="{{ route('contacts') }}">Контакты</a>
             <a href="{{ route('articles.index') }}">Новости</a>
 
-            <!-- лаба 7: вкладка видна только модератору (проверка политики ArticlePolicy@create) -->
+            <!-- лаба 7: вкладка видна только модератору -->
             @can('create', App\Models\Article::class)
                 <a href="{{ route('articles.create') }}">Создать новость</a>
+            @endcan
+
+            <!-- лаба 9: ссылка на модерацию комментариев для модератора -->
+            @can('manage-comments')
+                <a href="{{ route('comments.moderation') }}">Модерация комментариев</a>
             @endcan
 
             <!-- лаба 6: вход / выход -->
@@ -32,7 +37,6 @@
                 <a href="{{ route('signin') }}">Регистрация</a>
             @endguest
             @auth
-                <!-- лаба 7: имя и роль пользователя -->
                 <span>{{ Auth::user()->name }} ({{ Auth::user()->role->name ?? 'Читатель' }})</span>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                     @csrf
@@ -43,11 +47,10 @@
     </header>
 
     <main>
-        @yield('content')  <!-- Здесь будет меняться контент страниц -->
+        @yield('content')
     </main>
 
     <footer>
-        <!-- Укажите здесь свои ФИО и группу -->
         <p>Кузьмина Анастасия, группа 251-321</p>
     </footer>
 </body>

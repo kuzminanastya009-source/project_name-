@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -43,9 +42,12 @@ class CommentController extends Controller
         // дз 4: автор комментария — текущий пользователь
         $validated['user_id'] = $request->user()->id;
         $validated['author'] = $request->user()->name;
+        // лаба 9: новый комментарий ждёт модерации
+        $validated['is_approved'] = false;
 
         Comment::create($validated);
-        return redirect()->route('articles.show', $validated['article_id'])->with('success', 'Комментарий добавлен!');
+        return redirect()->route('articles.show', $validated['article_id'])
+            ->with('success', 'Комментарий отправлен и ожидает модерации.');
     }
 
     // форма редактирования
@@ -79,5 +81,38 @@ class CommentController extends Controller
 
         $comment->delete();
         return redirect()->back()->with('success', 'Комментарий удален!');
+    }
+
+    // лаба 9: страница модерации комментариев
+    public function moderation()
+    {
+        Gate::authorize('manage-comments');
+
+        $comments = Comment::with('article')
+            ->where('is_approved', false)
+            ->latest()
+            ->paginate(10);
+
+        return view('comments.moderation', compact('comments'));
+    }
+
+    // лаба 9: одобрить комментарий
+    public function approve(Comment $comment)
+    {
+        Gate::authorize('manage-comments');
+
+        $comment->update(['is_approved' => true]);
+
+        return back()->with('success', 'Комментарий одобрен.');
+    }
+
+    // лаба 9: отклонить и удалить комментарий
+    public function reject(Comment $comment)
+    {
+        Gate::authorize('manage-comments');
+
+        $comment->delete();
+
+        return back()->with('success', 'Комментарий отклонён и удалён.');
     }
 }

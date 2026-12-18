@@ -12,9 +12,15 @@ class Comment extends Model
     // разрешение на заполнение полей
     protected $fillable = [
         'article_id',
-        'user_id', // дз 4: автор комментария
+        'user_id',     // дз 4: автор комментария
         'author',
         'content',
+        'is_approved', // лаба 9: одобрен ли комментарий
+    ];
+
+    // лаба 9: приведение флага к булеву типу
+    protected $casts = [
+        'is_approved' => 'boolean',
     ];
 
     // комментарий принадлежит одной статье
