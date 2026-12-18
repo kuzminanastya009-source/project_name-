@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\ArticleCreatedMail;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -28,11 +25,10 @@ class ArticleController extends Controller
     public function create()
     {
         $this->authorize('create', Article::class);
-
         return view('articles_create');
     }
 
-    // сохранение новой статьи + отправка письма модераторам
+    // сохранение новой статьи + постановка рассылки в очередь
     public function store(Request $request)
     {
         $this->authorize('create', Article::class);
@@ -48,27 +44,17 @@ class ArticleController extends Controller
 
         $article = Article::create($validated);
 
-        // Лаба 8: рассылка модераторам при добавлении новой статьи
-        $moderators = User::whereHas('role', fn ($q) => $q->where('code', 'moderator'))->pluck('email');
-        if ($moderators->isNotEmpty()) {
-            try {
-                Mail::to($moderators)->send(new ArticleCreatedMail($article));
-            } catch (\Throwable $e) {
-                Log::error('Mail send failed: ' . $e->getMessage());
+        // лаба 10: отправка письма в очередь database
+        VeryLongJob::dispatch($article);
 
-                return redirect()->route('articles.index')
-                    ->with('success', 'Статья добавлена, но отправить e-mail не удалось (проверьте SMTP/SSL в .env).');
-            }
-        }
-
-        return redirect()->route('articles.index')->with('success', 'Статья добавлена!');
+        return redirect()->route('articles.index')
+            ->with('success', 'Статья добавлена и поставлена в очередь на рассылку!');
     }
 
     // форма редактирования
     public function edit(Article $article)
     {
         $this->authorize('update', $article);
-
         return view('articles_edit', compact('article'));
     }
 
@@ -94,7 +80,6 @@ class ArticleController extends Controller
     public function destroy(Article $article)
     {
         $this->authorize('delete', $article);
-
         $article->delete();
         return redirect()->route('articles.index')->with('success', 'Статья удалена!');
     }
