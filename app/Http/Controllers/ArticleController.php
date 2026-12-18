@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ArticleCreatedMail;
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -23,16 +27,14 @@ class ArticleController extends Controller
     // форма создания
     public function create()
     {
-        // лаба 7: проверка политики (только модератор)
         $this->authorize('create', Article::class);
 
         return view('articles_create');
     }
 
-    // сохранение новой статьи
+    // сохранение новой статьи + отправка письма модераторам
     public function store(Request $request)
     {
-        // лаба 7: проверка политики (только модератор)
         $this->authorize('create', Article::class);
 
         $validated = $request->validate([
@@ -44,14 +46,27 @@ class ArticleController extends Controller
             'desc' => 'required|string',
         ]);
 
-        Article::create($validated);
+        $article = Article::create($validated);
+
+        // Лаба 8: рассылка модераторам при добавлении новой статьи
+        $moderators = User::whereHas('role', fn ($q) => $q->where('code', 'moderator'))->pluck('email');
+        if ($moderators->isNotEmpty()) {
+            try {
+                Mail::to($moderators)->send(new ArticleCreatedMail($article));
+            } catch (\Throwable $e) {
+                Log::error('Mail send failed: ' . $e->getMessage());
+
+                return redirect()->route('articles.index')
+                    ->with('success', 'Статья добавлена, но отправить e-mail не удалось (проверьте SMTP/SSL в .env).');
+            }
+        }
+
         return redirect()->route('articles.index')->with('success', 'Статья добавлена!');
     }
 
     // форма редактирования
     public function edit(Article $article)
     {
-        // лаба 7: проверка политики (только модератор)
         $this->authorize('update', $article);
 
         return view('articles_edit', compact('article'));
@@ -60,7 +75,6 @@ class ArticleController extends Controller
     // обновление статьи
     public function update(Request $request, Article $article)
     {
-        // лаба 7: проверка политики (только модератор)
         $this->authorize('update', $article);
 
         $validated = $request->validate([
@@ -79,7 +93,6 @@ class ArticleController extends Controller
     // удаление статьи
     public function destroy(Article $article)
     {
-        // лаба 7: проверка политики (только модератор)
         $this->authorize('delete', $article);
 
         $article->delete();
