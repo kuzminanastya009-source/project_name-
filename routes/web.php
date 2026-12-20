@@ -6,6 +6,7 @@ use App\Http\Controllers\MainController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 
 //лаба 1
 Route::get('/about', [PageController::class, 'about'])->name('about');
@@ -35,6 +36,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //лаб 6 (коммы)
     Route::resource('comments', CommentController::class)->except(['show']);
+
+    //лаба 12: открыть статью из уведомления и отметить его прочитанным
+    Route::get('/notifications/{id}', [NotificationController::class, 'read'])->name('notifications.read');
 
     //лаба 6 (выход)
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

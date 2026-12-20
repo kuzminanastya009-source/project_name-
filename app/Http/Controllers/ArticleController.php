@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
+use App\Models\User;
+use App\Notifications\NewArticleNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
@@ -54,6 +57,10 @@ class ArticleController extends Controller
 
         // лаба 11: онлайн-оповещение всех посетителей сайта о новой статье (Pusher)
         NewArticleEvent::dispatch($article);
+
+        // лаба 12: уведомление всем читателям, кроме того, кто сейчас вошёл и создал статью
+        $readers = User::readers()->where('id', '!=', $request->user()->id)->get();
+        Notification::send($readers, new NewArticleNotification($article));
 
         return redirect()->route('articles.index')->with('success', 'Статья добавлена!');
     }

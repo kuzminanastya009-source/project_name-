@@ -44,6 +44,14 @@ class User extends Authenticatable
         });
     }
 
+    // лаба 12: выборка всех читателей (у кого роль не «модератор», в том числе без роли)
+    public function scopeReaders($query)
+    {
+        return $query->whereDoesntHave('role', function ($role) {
+            $role->where('code', 'moderator');
+        });
+    }
+
     // лаба 7: проверка, что пользователь — модератор
     public function isModerator(): bool
     {

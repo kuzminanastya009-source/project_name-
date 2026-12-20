@@ -13,6 +13,11 @@
         nav a:hover { text-decoration: underline; }
         main { padding: 20px; background: #fff; min-height: 400px; }
         footer { background: #333; color: #fff; text-align: center; padding: 10px; margin-top: 20px; }
+        /* лаба 12: выпадающий список уведомлений */
+        .notifications { display: inline-block; position: relative; margin-right: 15px; }
+        .notifications summary { cursor: pointer; }
+        .notifications-list { position: absolute; top: 25px; left: 0; z-index: 100; min-width: 280px; background: #fff; border: 1px solid #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .notifications-list a, .notifications-list span { display: block; color: #333; padding: 8px 10px; margin: 0; border-bottom: 1px solid #eee; }
     </style>
 </head>
 <body>
@@ -39,6 +44,19 @@
                 <a href="{{ route('signin') }}">Регистрация</a>
             @endguest
             @auth
+                <!-- лаба 12: выпадающий список непрочитанных уведомлений и их количество -->
+                @php($unread = Auth::user()->unreadNotifications)
+                <details class="notifications">
+                    <summary>Уведомления ({{ $unread->count() }})</summary>
+                    <div class="notifications-list">
+                        @forelse($unread as $notification)
+                            <a href="{{ route('notifications.read', $notification->id) }}">Новая статья: {{ $notification->data['article_name'] }}</a>
+                        @empty
+                            <span>Новых уведомлений нет</span>
+                        @endforelse
+                    </div>
+                </details>
+
                 <!-- лаба 7: имя и роль пользователя -->
                 <span>{{ Auth::user()->name }} ({{ Auth::user()->role->name ?? 'Читатель' }})</span>
                 <form action="{{ route('logout') }}" method="POST" style="display:inline;">
