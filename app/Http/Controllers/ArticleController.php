@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewArticleMail;
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -44,7 +47,11 @@ class ArticleController extends Controller
             'desc' => 'required|string',
         ]);
 
-        Article::create($validated);
+        $article = Article::create($validated);
+
+        // лаба 8: после сохранения статьи отправляем письмо всем модераторам
+        Mail::to(User::moderators()->get())->send(new NewArticleMail($article));
+
         return redirect()->route('articles.index')->with('success', 'Статья добавлена!');
     }
 

@@ -36,6 +36,14 @@ class User extends Authenticatable
         return $this->hasMany(Comment::class);
     }
 
+    // лаба 8: выборка всех модераторов — User::moderators()->get()
+    public function scopeModerators($query)
+    {
+        return $query->whereHas('role', function ($role) {
+            $role->where('code', 'moderator');
+        });
+    }
+
     // лаба 7: проверка, что пользователь — модератор
     public function isModerator(): bool
     {
