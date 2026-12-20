@@ -8,20 +8,33 @@ use App\Models\Article;
 use App\Models\User;
 use App\Notifications\NewArticleNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
     // список новостей (с пагинацией)
-    public function index()
+    public function index(Request $request)
     {
-        $articles = Article::paginate(5);
+        // лаба 13: кэшируем каждую страницу пагинации отдельно (ключ articles_page_1, articles_page_2 ...)
+        $page = $request->query('page', 1);
+
+        $articles = Cache::remember('articles_page_' . $page, 3600, function () {
+            // вместе со статьями сразу загружаем одобренные комментарии — они тоже попадут в кэш
+            return Article::with('approvedComments')->paginate(5);
+        });
+
         return view('articles', compact('articles'));
     }
 
     // просмотр одной статьи
-    public function show(Article $article)
+    public function show($id)
     {
+        // лаба 13: кэшируем статью вместе с комментариями навсегда (до очистки кэша)
+        $article = Cache::rememberForever('article_' . $id, function () use ($id) {
+            return Article::with('approvedComments')->findOrFail($id);
+        });
+
         return view('articles_show', compact('article'));
     }
 
@@ -50,6 +63,12 @@ class ArticleController extends Controller
         ]);
 
         $article = Article::create($validated);
+
+        // лаба 13: удаляем кэш списка новостей — все страницы пагинации
+        $pages = ceil(Article::count() / 5);
+        for ($page = 1; $page <= $pages; $page++) {
+            Cache::forget('articles_page_' . $page);
+        }
 
         // лаба 8: после сохранения статьи отправляем письмо всем модераторам
         // лаба 10: письмо отправляет задание VeryLongJob в очереди, а не контроллер
@@ -90,6 +109,9 @@ class ArticleController extends Controller
         ]);
 
         $article->update($validated);
+
+        // лаба 13: статья изменилась — очищаем весь кэш
+        Cache::flush();
         return redirect()->route('articles.index')->with('success', 'Статья обновлена!');
     }
 
@@ -100,6 +122,9 @@ class ArticleController extends Controller
         $this->authorize('delete', $article);
 
         $article->delete();
+
+        // лаба 13: статья удалена — очищаем весь кэш
+        Cache::flush();
         return redirect()->route('articles.index')->with('success', 'Статья удалена!');
     }
 }

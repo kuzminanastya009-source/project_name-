@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
@@ -39,6 +40,9 @@ class CommentController extends Controller
         Gate::authorize('manage-comments');
 
         $comment->update(['is_approved' => true]);
+
+        // лаба 13: одобренный комментарий должен появиться на сайте — очищаем кэш новостей
+        Cache::flush();
         return redirect()->route('comments.moderation')->with('success', 'Комментарий одобрен.');
     }
 
@@ -103,6 +107,9 @@ class CommentController extends Controller
         ]);
 
         $comment->update($validated);
+
+        // лаба 13: комментарий изменился — очищаем кэш новостей
+        Cache::flush();
         return redirect()->route('articles.show', $comment->article_id)->with('success', 'Комментарий обновлен!');
     }
 
@@ -113,6 +120,10 @@ class CommentController extends Controller
         Gate::authorize('delete-comment', $comment);
 
         $comment->delete();
+
+        // лаба 13: комментарий удалён — очищаем кэш новостей
+        Cache::flush();
+
         return redirect()->back()->with('success', 'Комментарий удален!');
     }
 }
