@@ -15,6 +15,12 @@ class Comment extends Model
         'user_id', // дз 4: автор комментария
         'author',
         'content',
+        'is_approved', // лаба 9: прошёл ли комментарий модерацию
+    ];
+
+    // лаба 9: is_approved хранится в БД как 0/1, а в коде будет true/false
+    protected $casts = [
+        'is_approved' => 'boolean',
     ];
 
     // комментарий принадлежит одной статье

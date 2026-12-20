@@ -25,6 +25,8 @@ class CommentFactory extends Factory
         'user_id' => $user?->id,
         'author' => $user?->name ?? $this->faker->name(),
         'content' => $this->faker->paragraph(2),
+        // лаба 9: примерно 70% фейковых комментариев уже одобрены, остальные ждут модерации
+        'is_approved' => $this->faker->boolean(70),
         ];
     }
 }

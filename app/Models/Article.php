@@ -23,4 +23,10 @@ class Article extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    // лаба 9: только комментарии, которые прошли модерацию
+    public function approvedComments()
+    {
+        return $this->hasMany(Comment::class)->where('is_approved', true);
+    }
 }

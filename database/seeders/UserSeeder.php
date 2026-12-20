@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
         // updateOrCreate — чтобы при повторном запуске модератор не дублировался
         User::updateOrCreate(
             // лаба 8: настоящая почта модератора — на неё будут приходить письма с сайта
-            ['email' => 'ваша_почта@mail.ru'],
+            ['email' => 'kuzminanastya009@gmail.com'],
             [
                 'name' => 'Модератор',
                 'password' => Hash::make('moderator123'),

@@ -7,7 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentController;
 
-//лаба 1 
+//лаба 1
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/contacts', [PageController::class, 'contacts'])->name('contacts');
 
@@ -27,6 +27,11 @@ Route::post('/login', [AuthController::class, 'authenticate'])->name('login.post
 Route::middleware('auth:sanctum')->group(function () {
     //лаба 4-5 (создание, редактирование, удаление статей)
     Route::resource('articles', ArticleController::class)->except(['index', 'show']);
+
+    //лаба 9: модерация комментариев (стоит выше resource)
+    Route::get('/comments/moderation', [CommentController::class, 'moderation'])->name('comments.moderation');
+    Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('comments.approve');
+    Route::delete('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('comments.reject');
 
     //лаб 6 (коммы)
     Route::resource('comments', CommentController::class)->except(['show']);

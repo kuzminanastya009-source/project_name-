@@ -43,12 +43,12 @@
                 </form>
             @endcan
             <div class="clear"></div>
-            
 
             <!-- блок комментариев -->
             <div style="margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
                 <h5>Комментарии:</h5>
-                @forelse($article->comments as $comment)
+                <!-- лаба 9: выводим только комментарии, прошедшие модерацию -->
+                @forelse($article->approvedComments as $comment)
                     <div style="margin-bottom: 10px; padding: 10px; background: #f9f9f9;">
                         <strong>{{ $comment->author }}</strong> ({{ $comment->created_at->format('d.m.Y H:i') }})
                         <p>{{ $comment->content }}</p>

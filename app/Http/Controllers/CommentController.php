@@ -19,6 +19,38 @@ class CommentController extends Controller
         return view('comments.index', compact('comments'));
     }
 
+    // лаба 9: страница модерации — комментарии, которые ещё не прошли проверку
+    public function moderation()
+    {
+        // только модератор (шлюз manage-comments)
+        Gate::authorize('manage-comments');
+
+        $comments = Comment::with('article')
+            ->where('is_approved', false)
+            ->orderBy('created_at')
+            ->paginate(10);
+
+        return view('comments.moderation', compact('comments'));
+    }
+
+    // лаба 9: принять комментарий — он появится на странице статьи
+    public function approve(Comment $comment)
+    {
+        Gate::authorize('manage-comments');
+
+        $comment->update(['is_approved' => true]);
+        return redirect()->route('comments.moderation')->with('success', 'Комментарий одобрен.');
+    }
+
+    // лаба 9: отклонить комментарий — удаляем его
+    public function reject(Comment $comment)
+    {
+        Gate::authorize('manage-comments');
+
+        $comment->delete();
+        return redirect()->route('comments.moderation')->with('success', 'Комментарий отклонён.');
+    }
+
     // форма создания комментария (привязываем к статье)
     public function create(Request $request)
     {
@@ -44,8 +76,11 @@ class CommentController extends Controller
         $validated['user_id'] = $request->user()->id;
         $validated['author'] = $request->user()->name;
 
+        // лаба 9: новый комментарий не одобрен — сначала его проверит модератор
+        $validated['is_approved'] = false;
+
         Comment::create($validated);
-        return redirect()->route('articles.show', $validated['article_id'])->with('success', 'Комментарий добавлен!');
+        return redirect()->route('articles.show', $validated['article_id'])->with('success', 'Комментарий отправлен и ожидает модерации.');
     }
 
     // форма редактирования

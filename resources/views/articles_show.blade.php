@@ -35,7 +35,8 @@
         <!-- дз 4: комментарии к статье -->
         <div style="margin-top: 25px; border-top: 1px dashed #ccc; padding-top: 10px;">
             <h4>Комментарии:</h4>
-            @forelse($article->comments as $comment)
+            <!-- лаба 9: выводим только комментарии, прошедшие модерацию -->
+            @forelse($article->approvedComments as $comment)
                 <div style="margin-bottom: 10px; padding: 10px; background: #f9f9f9;">
                     <strong>{{ $comment->author }}</strong> ({{ $comment->created_at->format('d.m.Y H:i') }})
                     <p>{{ $comment->content }}</p>
@@ -55,7 +56,6 @@
             @empty
                 <p>Комментариев пока нет.</p>
             @endforelse
-            
 
             <!-- дз 4: добавить комментарий к этой статье может любой авторизованный -->
             @can('create-comment')

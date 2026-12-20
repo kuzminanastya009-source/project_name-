@@ -26,6 +26,11 @@
                 <a href="{{ route('articles.create') }}">Создать новость</a>
             @endcan
 
+            <!-- лаба 9: модерация комментариев — только модератору (шлюз manage-comments) -->
+            @can('manage-comments')
+                <a href="{{ route('comments.moderation') }}">Модерация комментариев</a>
+            @endcan
+
             <!-- лаба 6: вход / выход -->
             @guest
                 <a href="{{ route('login') }}">Вход</a>
