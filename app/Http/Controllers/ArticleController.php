@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
 use Illuminate\Http\Request;
@@ -50,6 +51,9 @@ class ArticleController extends Controller
         // лаба 8: после сохранения статьи отправляем письмо всем модераторам
         // лаба 10: письмо отправляет задание VeryLongJob в очереди, а не контроллер
         VeryLongJob::dispatch($article);
+
+        // лаба 11: онлайн-оповещение всех посетителей сайта о новой статье (Pusher)
+        NewArticleEvent::dispatch($article);
 
         return redirect()->route('articles.index')->with('success', 'Статья добавлена!');
     }

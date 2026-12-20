@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title')</title>
+    <!-- лаба 11: подключаем собранные js и css (Vue, Echo, Pusher) -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f4; }
         header { background: #333; color: #fff; padding: 15px; }
@@ -48,6 +50,9 @@
     </header>
 
     <main>
+        <!-- лаба 11: сюда монтируется Vue-компонент App со всплывающим уведомлением -->
+        <div id="app"></div>
+
         @yield('content')  <!-- Здесь будет меняться контент страниц -->
     </main>
 
