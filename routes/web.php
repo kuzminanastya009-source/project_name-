@@ -46,4 +46,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
 //лаба 4-5 (просмотр статей доступен всем)
 //стоит после группы, чтобы /articles/create не попадал в /articles/{article}
-Route::resource('articles', ArticleController::class)->only(['index', 'show']);
+Route::resource('articles', ArticleController::class)->only(['index']);
+//лаба 14: открытие статьи идёт через посредника count.view (сохраняет url просмотра)
+Route::get('/articles/{article}', [ArticleController::class, 'show'])->name('articles.show')->middleware('count.view');
