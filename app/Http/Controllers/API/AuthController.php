@@ -1,6 +1,6 @@
 <?php
 
-// лаба 15: namespace исправлен — контроллер лежит в папке API
+// лаба 15: контроллер лежит в папке API
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
